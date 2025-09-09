@@ -2,7 +2,6 @@
 
     @section('content')
 
-    
     <!-- Breadcrumb Section Begin -->
     <div class="breacrumb-section">
         <div class="container">
@@ -26,62 +25,46 @@
                     <div class="blog-sidebar">
                         <div class="search-form">
                             <h4>Search</h4>
-                            <form action="#">
-                                <input type="text" placeholder="Search . . .  ">
+                            <form name="frmSearchPost" id="frmSearchPost" method="get" action="{{ route('home.blog_search') }}">
+                                <input type="text" name="query" id="query" placeholder="Search . . .  " value="{{ old('query') }}">
                                 <button type="submit"><i class="fa fa-search"></i></button>
                             </form>
                         </div>
                         <div class="blog-catagory">
                             <h4>Categories</h4>
                             <ul>
-                                <li><a href="#">Fashion</a></li>
-                                <li><a href="#">Travel</a></li>
-                                <li><a href="#">Picnic</a></li>
-                                <li><a href="#">Model</a></li>
+                                @if($post_categories->isNotEmpty())
+                                    @foreach($post_categories as $post_category)
+                                    <li><a href="{{ url("blog?category=$post_category->id") }}">{{ $post_category->name }}</a></li>
+                                    @endforeach
+                                @else
+                                    <p>No result found.</p>
+                                @endif  
                             </ul>
                         </div>
                         <div class="recent-post">
                             <h4>Recent Post</h4>
+
                             <div class="recent-blog">
-                                <a href="#" class="rb-item">
+                            @if($posts->isNotEmpty())
+                                @foreach($recent_posts as $recent_post)
+                                <a href="{{ route('home.blog_details',[$recent_post->id]) }}" class="rb-item">
                                     <div class="rb-pic">
                                         <img src="{{ asset('website_assets/img/blog/recent-1.jpg') }}" alt="">
                                     </div>
                                     <div class="rb-text">
-                                        <h6>The Personality Trait That Makes...</h6>
-                                        <p>Fashion <span>- May 19, 2019</span></p>
+                                        <h6>{{ $recent_post->title }}</h6>
+                                        <p>{{ $recent_post->post_category->name }} <span>- {{ $recent_post->created_at->format('M d, Y') }}</span></p>
                                     </div>
                                 </a>
-                                <a href="#" class="rb-item">
-                                    <div class="rb-pic">
-                                        <img src="{{ asset('website_assets/img/blog/recent-2.jpg') }}" alt="">
-                                    </div>
-                                    <div class="rb-text">
-                                        <h6>The Personality Trait That Makes...</h6>
-                                        <p>Fashion <span>- May 19, 2019</span></p>
-                                    </div>
-                                </a>
-                                <a href="#" class="rb-item">
-                                    <div class="rb-pic">
-                                        <img src="{{ asset('website_assets/img/blog/recent-3.jpg') }}" alt="">
-                                    </div>
-                                    <div class="rb-text">
-                                        <h6>The Personality Trait That Makes...</h6>
-                                        <p>Fashion <span>- May 19, 2019</span></p>
-                                    </div>
-                                </a>
-                                <a href="#" class="rb-item">
-                                    <div class="rb-pic">
-                                        <img src="{{ asset('website_assets/img/blog/recent-4.jpg') }}" alt="">
-                                    </div>
-                                    <div class="rb-text">
-                                        <h6>The Personality Trait That Makes...</h6>
-                                        <p>Fashion <span>- May 19, 2019</span></p>
-                                    </div>
-                                </a>
+                                @endforeach
+                            @else
+                                <p>No result found.</p> 
+                            @endif    
                             </div>
                         </div>
-                        <div class="blog-tags">
+
+                    <!--<div class="blog-tags">
                             <h4>Product Tags</h4>
                             <div class="tag-item">
                                 <a href="#">Towel</a>
@@ -92,95 +75,41 @@
                                 <a href="#">Men's hats</a>
                                 <a href="#">Backpack</a>
                             </div>
-                        </div>
+                        </div>-->
                     </div>
                 </div>
                 <div class="col-lg-9 order-1 order-lg-2">
                     <div class="row">
-                        <div class="col-lg-6 col-sm-6">
-                            <div class="blog-item">
-                                <div class="bi-pic">
-                                    <img src="{{ asset('website_assets/img/blog/blog-1.jpg') }}" alt="">
-                                </div>
-                                <div class="bi-text">
-                                    <a href="./blog-details.html">
-                                        <h4>The Personality Trait That Makes People Happier</h4>
-                                    </a>
-                                    <p>travel <span>- May 19, 2019</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6 col-sm-6">
-                            <div class="blog-item">
-                                <div class="bi-pic">
-                                    <img src="{{ asset('website_assets/img/blog/blog-2.jpg') }}" alt="">
-                                </div>
-                                <div class="bi-text">
-                                    <a href="./blog-details.html">
-                                        <h4>This was one of our first days in Hawaii last week.</h4>
-                                    </a>
-                                    <p>Fashion <span>- May 19, 2019</span></p>
+                        @if($posts->isNotEmpty())
+                            @foreach($posts as $post)
+
+                            <div class="col-lg-6 col-sm-6">
+                                <div class="blog-item">
+                                    <div class="bi-pic">
+                                        <img src="{{ asset('website_assets/img/blog/'. $post->featured_image) }}" alt="">
+                                    </div>
+                                    <div class="bi-text">
+                                        <a href="{{ route('home.blog_details',[$post->id]) }}">
+                                            <h4>{{ $post->title }}</h4>
+                                        </a>
+                                        <p>{{ $post->post_category->name }} <span>- {{ $post->created_at->format('M d, Y') }}</span></p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-lg-6 col-sm-6">
-                            <div class="blog-item">
-                                <div class="bi-pic">
-                                    <img src="{{ asset('website_assets/img/blog/blog-3.jpg') }}" alt="">
-                                </div>
-                                <div class="bi-text">
-                                    <a href="./blog-details.html">
-                                        <h4>Last week I had my first work trip of the year to Sonoma Valley</h4>
-                                    </a>
-                                    <p>travel <span>- May 19, 2019</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6 col-sm-6">
-                            <div class="blog-item">
-                                <div class="bi-pic">
-                                    <img src="{{ asset('website_assets/img/blog/blog-4.jpg') }}" alt="">
-                                </div>
-                                <div class="bi-text">
-                                    <a href="./blog-details.html">
-                                        <h4>Happppppy New Year! I know I am a little late on this post</h4>
-                                    </a>
-                                    <p>Fashion <span>- May 19, 2019</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6 col-sm-6">
-                            <div class="blog-item">
-                                <div class="bi-pic">
-                                    <img src="{{ asset('website_assets/img/blog/blog-5.jpg') }}" alt="">
-                                </div>
-                                <div class="bi-text">
-                                    <a href="./blog-details.html">
-                                        <h4>Absolue collection. The Lancome team has been one…</h4>
-                                    </a>
-                                    <p>Model <span>- May 19, 2019</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6 col-sm-6">
-                            <div class="blog-item">
-                                <div class="bi-pic">
-                                    <img src="{{ asset('website_assets/img/blog/blog-6.jpg') }}" alt="">
-                                </div>
-                                <div class="bi-text">
-                                    <a href="./blog-details.html">
-                                        <h4>Writing has always been kind of therapeutic for me</h4>
-                                    </a>
-                                    <p>Fashion <span>- May 19, 2019</span></p>
-                                </div>
-                            </div>
-                        </div>
+
+                            @endforeach
+
+                        @else
+                                <p>No result found.</p> 
+                        @endif
+                        
                         <div class="col-lg-12">
                             <div class="loading-more">
-                                <i class="icon_loading"></i>
+                                {{ $posts->withQueryString()->links('pagination::bootstrap-4') }}
+                                <!--<i class="icon_loading"></i>
                                 <a href="#">
-                                    Loading More
-                                </a>
+                                    
+                                </a>-->
                             </div>
                         </div>
                     </div>

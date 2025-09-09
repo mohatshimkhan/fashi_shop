@@ -7,11 +7,12 @@ use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Models\Brand;
 use App\Models\Product;
-
+use App\Models\Tag;
+use App\Models\Post;
+use App\Models\PostCategory;
 
 class HomeController extends Controller
 {
-    
     /**
      * Create a new controller instance.
      *
@@ -22,9 +23,8 @@ class HomeController extends Controller
         //$this->middleware('auth');
     }
 
-
     /**
-     * Show the application dashboard.
+     * Show the Homepage.
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
@@ -33,199 +33,257 @@ class HomeController extends Controller
         return view('website.home');
     }
 
-
+    /**
+     * Display Register Page.
+     */
     public function register()
     {
         return view('website.register');
     }
 
-
+    /**
+     * Display Login Page.
+     */
     public function login()
     {
         return view('website.login');
     }
 
-
-    public function shop()
+    /**
+     * Display Products Listing.
+     */
+    public function shop(Request $request)
     {
-        $products = Product::query();
+        $products   = Product::query();
+      /*$categories = Category::where('is_active',1)->get();
+        $brands     = Brand::where('is_active',1)->get();
+        $tags       = Tag::where('is_active',1)->get();
+        $categoriesArray = [];
+        $brandsArray = [];*/
 
-        if(!empty($_GET['category'])){
- 
-            $catSlug = explode(',',$_GET['category']);
-
-            $catIds = Category::select('id')->whereIn('slug', $catSlug)->pluck('id')->toArray();
-
-            $products = $products->where('category_id', $catIds);
+        if(!empty($request->get('categories'))){
+            
+            $categoriesArray = explode(',',$request->get('categories'));
+            
+            $products = $products->whereIn('category_id', $categoriesArray);
         }
 
-        if(!empty($_GET['brand'])){
+        if(!empty($request->get('brands'))){
 
-            $brandSlug = explode(',',$_GET['brand']);
+            $brandsArray = explode(',',$request->get('brands'));
 
-            $brandIds = Brand::select('id')->whereIn('slug', $brandSlug)->pluck('id')->toArray();
-
-            $products = $products->where('brand_id', $brandIds);
+            $products = $products->whereIn('brand_id', $brandsArray);
         }
 
-        if(!empty($_GET['price'])){
+        if(!empty($request->get('minprice')) && !empty($request->get('maxprice'))){
 
-            $price = explode('-',$_GET['price']);
-
-            $products->whereBetween('price',$price);
+            $products->whereBetween('price', [$request->get('minprice'), $request->get('maxprice')]);
         }
 
-        if(!empty($_GET['sortBy'])){
+        if(!empty($request->get('sortBy'))){
 
-            if($_GET['sortBy']=='title'){
+            if($request->get('sortBy')=='title'){
                 $products=$products->where('is_active','1')->orderBy('name','ASC');
             }
 
-            if($_GET['sortBy']=='price'){
+            if($request->get('sortBy')=='price'){
                 $products=$products->orderBy('price','ASC');
             }
         }
 
-        if(!empty($_GET['color'])){
+        if(!empty($request->get('color'))){
 
-            $color    = $_GET['color'];
+            $color    = $request->get('color');
 
             $products = $products->where('color', $color);
         }
 
-        if(!empty($_GET['size'])){
+        if(!empty($request->get('size'))){
 
-            $size     = $_GET['size'];
+            $size     = $request->get('size');
 
             $products = $products->where('size', $size);
         }
 
-        if(!empty($_GET['show'])){
+        if(!empty($request->get('show'))){
 
-            $products = $products->where('is_active', '1')->paginate($_GET['show']);
-
+            $products = $products->where('is_active', '1')->paginate($request->get('show'));
+        
         } else {
-
+        
             $products = $products->where('is_active', '1')->paginate(6);
         }
 
-        
         return view('website.shop', compact('products'));
     }
 
+    /**
+     * Search Products.
+     */
+    public function search(Request $request){
 
-    public function productFilter(Request $request){
+        $query = $request->get('query');
 
-        $data = $request->all();
+        $products = Product::where('name', 'like', "%{$query}%")
+                    ->orWhere('slug', 'like', "%{$query}%")
+                    ->where('is_active',1)
+                    ->with('category', 'tags')    
+                    ->paginate(6)->withQueryString();
 
-        //print_r($data);
-        //die;
+        return view('website.shop', compact('query','products'));
+    }
+
+    /**
+     * Show Products By Tag.
+     */
+    public function getProductsByTag($slug, Request $request){
         
-        $url       = "";
-        $cat_ids   = "";
-        $brand_ids = "";
+        $products   = Product::query();
+        $categories = Category::where('is_active',1)->get();
+        $brands     = Brand::where('is_active',1)->get();
+        $tags       = Tag::where('is_active',1)->get();
+        $categoriesArray = [];
+        $brandsArray = [];
 
-        if(!empty($data['category'])){
-            foreach($data['category'] as $cat){
-                if($cat_ids==''){
-                    $cat_ids = $cat;
-                } else {
-                    $cat_ids.=','.$cat;
+        $tag = Tag::whereSlug($slug)->first();
+        
+        if($tag){
+
+            $products = $tag->products();  
+
+            if(!empty($request->get('categories'))){
+                $categoriesArray = explode(',',$request->get('categories'));
+                $products = $products->whereIn('products.category_id', $categoriesArray);
+            }
+
+            if(!empty($request->get('brands'))){
+                $brandsArray = explode(',',$request->get('brands'));
+                $products = $products->whereIn('products.brand_id', $brandsArray);
+            }
+
+            if(!empty($request->get('minprice')) && !empty($request->get('maxprice'))){
+                $products->whereBetween('products.price', [$request->get('minprice'), $request->get('maxprice')]);
+            }
+
+            if(!empty($request->get('sortBy'))){
+
+                if($request->get('sortBy')=='title'){
+                    $products=$products->where('products.is_active','1')->orderBy('name','ASC');
+                }
+
+                if($request->get('sortBy')=='price'){
+                    $products=$products->orderBy('products.price','ASC');
                 }
             }
-        }
 
-        if($url==""){
-            $url  ='category='.$cat_ids;
+            if(!empty($request->get('color'))){
+
+                $color    = $request->get('color');
+
+                $products = $products->where('products.color', $color);
+            }
+
+            if(!empty($request->get('size'))){
+
+                $size     = $request->get('size');
+
+                $products = $products->where('products.size', $size);
+            }
+
+            if(!empty($request->get('show'))){
+
+                $products = $products->where('products.is_active', '1')->paginate($request->get('show'));
+            
+            } else {
+            
+                $products = $products->where('products.is_active', '1')->paginate(6);
+            }
+
+            return view('website.shop', compact('categories','products','brands','tags','categoriesArray','brandsArray','tag','products')); 
+        
         } else {
-            $url .='&category='.$cat_ids;
+            dd('No data found');
         }
-
-        if(!empty($data['brand'])){
-            foreach($data['brand'] as $brand){
-                if($brand_ids==''){
-                    $brand_ids = $brand;
-                } else {
-                    $brand_ids.=','.$brand;
-                }
-            }
-        }
-
-        if($url==""){
-            $url  ='brand='.$brand_ids;
-        } else {
-            $url .='&brand='.$brand_ids;
-        }
-
-        if(!empty($data['minamount'])){
-            if($url==""){
-                $url  ='minamount='.$data['minamount'];
-            } else {
-                $url .='&minamount='.$data['minamount'];
-            }
-        }
-
-        if(!empty($data['maxamount'])){
-            if($url==""){
-                $url  ='maxamount='.$data['maxamount'];
-            } else {
-                $url .='&maxamount='.$data['maxamount'];
-            }
-        }
-
-        if(!empty($data['sortBy'])){
-            if($url==""){
-                $url  ='sortBy='.$data['sortBy'];
-            } else {
-                $url .='&sortBy='.$data['sortBy'];
-            }
-        }
-
-        if(!empty($data['show'])){
-            if($url==""){
-                $url  ='show='.$data['show'];
-            } else {
-                $url .='&show='.$data['show'];
-            }
-        }
-
-        //echo $url;
-        //die;
-
-        return redirect()->route('home.shop', $url);
     }
 
+  
+    /**
+     * Display Blog Posts Listing.
+     */
+    public function blog(Request $request){
 
+        $post_categories = PostCategory::where('is_active', 1)->get();
 
-    public function blog(){
-        return view('website.blog');
+        $posts = Post::query();
+        if(!empty($request->get('category'))){
+            $posts = $posts->where('post_category_id', $request->get('category'));
+        }
+        $posts = $posts->with('post_category')->where('is_published', 1)->paginate(6)->withQueryString();
+
+        $recent_posts = Post::with('post_category')->where('is_published', 1)->orderBy('created_at','DESC')->paginate(5);
+
+        return view('website.blog', compact('post_categories','posts','recent_posts'));
     }
 
+    /**
+     * Display Blog Post Details.
+     */
+    public function blog_details(Post $post){
 
+        $post = $post->with('post_category')->first();
+
+        //$post = Post::where('id', $id)->get();
+
+        return view('website.blog_details', compact('post'));
+    }
+
+    /**
+     * Search Blog Posts.
+     */
+    public function blog_search(Request $request){
+
+        $post_categories = PostCategory::where('is_active', 1)->get();
+
+        $query = $request->get('query');
+
+        $posts = Post::where('title', 'like', "%{$query}%")
+                    ->orWhere('slug', 'like', "%{$query}%")
+                    ->where('is_published',1)
+                    ->with('post_category')    
+                    ->paginate(6)->withQueryString();
+
+        $recent_posts = Post::with('post_category')->where('is_published', 1)->orderBy('created_at','DESC')->paginate(5);
+
+        return view('website.blog', compact('post_categories','query','posts','recent_posts'));
+    }
+
+    /**
+     * Display Faq Page.
+     */
     public function faq(){
         return view('website.faq');
     }
 
-
+    /**
+     * Display Contact Page.
+     */
     public function contact(){
         return view('website.contact');
     }
 
-    /////////////////////////////////////////////////
 
+    /**
+     * Display Profile Page.
+     */
     public function profile(){
         return "profile-page";
     }
 
-    public function blog_details(){
-        return view('website.blog_details');
-    }
-
+    /**
+     * Display Shopping Cart.
+     */
     public function shopping_cart(){
         return view('website.shopping_cart');
     }
-
-
-    /////////////////////////////////////////////////
 
 }

@@ -4,18 +4,18 @@
             <div class="col-lg-3">
                 <div class="footer-left">
                     <div class="footer-logo">
-                        <a href="{{ route('home.index') }}"><img src="{{ asset('website_assets/img/footer-logo.png') }}" alt=""></a>
+                        <a href="{{ route('home.index') }}"><img src="{{ asset('uploads/settings/'. $siteSettings->footer_logo_image) }}" alt=""></a>
                     </div>
                     <ul>
-                        <li>Address: 60-49 Road 11378 New York</li>
-                        <li>Phone: +65 11.188.888</li>
-                        <li>Email: hello.colorlib@gmail.com</li>
-                    </ul>
+                        <li>Address: {{ $siteSettings->address }}</li>
+                        <li>Phone:   {{ $siteSettings->phone }}</li>
+                        <li>Email:   {{ $siteSettings->email }}</li>
+                    </ul> 
                     <div class="footer-social">
-                        <a href="#"><i class="fa fa-facebook"></i></a>
-                        <a href="#"><i class="fa fa-instagram"></i></a>
-                        <a href="#"><i class="fa fa-twitter"></i></a>
-                        <a href="#"><i class="fa fa-pinterest"></i></a>
+                        <a href="{{ $siteSettings->facebook }}"><i class="fa fa-facebook"></i></a>
+                        <a href="{{ $siteSettings->instagram }}"><i class="fa fa-instagram"></i></a>
+                        <a href="{{ $siteSettings->twitter }}"><i class="fa fa-twitter"></i></a>
+                        <a href="{{ $siteSettings->pinterest }}"><i class="fa fa-pinterest"></i></a>
                     </div>
                 </div>
             </div>
@@ -56,12 +56,10 @@
             <div class="row">
                 <div class="col-lg-12">
                     <div class="copyright-text">
-                        <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved | This template is made with <i class="fa fa-heart-o" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
-<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+                        {{ $siteSettings->copyright }}
                     </div>
                     <div class="payment-pic">
-                        <img src="{{ asset('website_assets/img/payment-method.png') }}" alt="">
+                        <img src="{{ asset('uploads/settings/'. $siteSettings->footer_payment_method_image) }}" alt="">
                     </div>
                 </div>
             </div>

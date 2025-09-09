@@ -202,10 +202,7 @@ class CartController extends Controller
                     'message' => "Order placed Successfully",
                 ]);
 
-            } else {
-
-            
-            }
+            } 
 
         } else {
 
@@ -223,7 +220,6 @@ class CartController extends Controller
     {
         return "ThankYou-Page";
     }
-
 
 
 }

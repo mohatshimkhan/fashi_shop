@@ -4,28 +4,28 @@
             <div class="ht-left">
                 <div class="mail-service">
                     <i class=" fa fa-envelope"></i>
-                    hello.colorlib@gmail.com
+                    {{ $siteSettings->email }}
                 </div>
                 <div class="phone-service">
                     <i class=" fa fa-phone"></i>
-                    +65 11.188.888
+                    {{ $siteSettings->phone }}
                 </div>
             </div>
             <div class="ht-right">
                 <a href="{{ route('home.login') }}" class="login-panel"><i class="fa fa-user"></i>Login</a>
-                <div class="lan-selector">
+            <!--<div class="lan-selector">
                     <select class="language_drop" name="countries" id="countries" style="width:300px;">
                         <option value='yt' data-image="{{ asset('website_assets/img/flag-1.jpg') }}" data-imagecss="flag yt"
                             data-title="English">English</option>
                         <option value='yu' data-image="{{ asset('website_assets/img/flag-2.jpg') }}" data-imagecss="flag yu"
                             data-title="Bangladesh">German </option>
                     </select>
-                </div>
+                </div>-->
                 <div class="top-social">
-                    <a href="#"><i class="ti-facebook"></i></a>
-                    <a href="#"><i class="ti-twitter-alt"></i></a>
-                    <a href="#"><i class="ti-linkedin"></i></a>
-                    <a href="#"><i class="ti-pinterest"></i></a>
+                    <a href="{{ $siteSettings->facebook }}"><i class="ti-facebook"></i></a>
+                    <a href="{{ $siteSettings->twitter }}"><i class="ti-twitter-alt"></i></a>
+                    <a href="{{ $siteSettings->linkedin }}"><i class="ti-linkedin"></i></a>
+                    <a href="{{ $siteSettings->pinterest }}"><i class="ti-pinterest"></i></a>
                 </div>
             </div>
         </div>
@@ -36,17 +36,19 @@
                 <div class="col-lg-2 col-md-2">
                     <div class="logo">
                         <a href="{{ route('home.index') }}">
-                            <img src="{{ asset('website_assets/img/logo.png') }} " alt="">
+                            <img src="{{ asset('uploads/settings/'. $siteSettings->header_logo_image) }}" alt="">
                         </a>
                     </div>
                 </div>
                 <div class="col-lg-7 col-md-7">
                     <div class="advanced-search">
+                        <form name="frmSearch" id="frmSearch" method="get" action="{{ route('home.search') }}">
                         <button type="button" class="category-btn">All Categories</button>
                         <div class="input-group">
-                            <input type="text" placeholder="What do you need?">
-                            <button type="button"><i class="ti-search"></i></button>
+                            <input type="text" name="query" id="query" placeholder="What do you need?" value="{{ old('query') }}">
+                            <button type="submit"><i class="ti-search"></i></button>
                         </div>
+                        </form>
                     </div>
                 </div>
                 <div class="col-lg-3 text-right col-md-3">
@@ -116,14 +118,11 @@
                     <i class="ti-menu"></i>
                     <span>All departments</span>
                     <ul class="depart-hover">
-                        <li class="active"><a href="#">Women’s Clothing</a></li>
-                        <li><a href="#">Men’s Clothing</a></li>
-                        <li><a href="#">Underwear</a></li>
-                        <li><a href="#">Kid's Clothing</a></li>
-                        <li><a href="#">Brand Fashion</a></li>
-                        <li><a href="#">Accessories/Shoes</a></li>
-                        <li><a href="#">Luxury Brands</a></li>
-                        <li><a href="#">Brand Outdoor Apparel</a></li>
+                        @if($categories->isNotEmpty())
+                            @foreach($categories as $category)
+                                <li class="active"><a href="{{ url("shop?categories=$category->id") }}">{{ $category->name }}</a></li>
+                            @endforeach
+                        @endif
                     </ul>
                 </div>
             </div>
@@ -133,9 +132,11 @@
                     <li><a href="{{ route('home.shop') }}">Shop</a></li>
                     <li><a href="#">Collection</a>
                         <ul class="dropdown">
-                            <li><a href="{{ route('home.shop') }}"">Men's</a></li>
-                            <li><a href="{{ route('home.shop') }}"">Women's</a></li>
-                            <li><a href="{{ route('home.shop') }}"">Kid's</a></li>
+                            @if($categories->isNotEmpty())
+                                @foreach($categories as $category)
+                            <li><a href="{{ url("shop?categories=$category->id") }}">{{ $category->name }}</a></li>
+                                @endforeach
+                            @endif
                         </ul>
                     </li>
                     <li><a href="{{ route('home.blog') }}">Blog</a></li>

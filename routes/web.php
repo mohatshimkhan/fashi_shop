@@ -26,14 +26,9 @@ use App\Http\Controllers\admin\CategoryController;
 |
 */
 
-/*
-Route::get('/', function () {
-    //return view('welcome');
-    return view('website.index');
-});
-*/
 
 Auth::routes();
+
 
 
 
@@ -41,9 +36,14 @@ Route::get('/', [HomeController::class, 'index'])->name('home.index');
 
 Route::get('/shop', [HomeController::class, 'shop'])->name('home.shop');
 Route::match(['get','post'],'/filter',[HomeController::class, 'productFilter'])->name('shop.filter');
-Route::get('/product-lists',[HomeController::class, 'productLists'])->name('shop.product-lists');
+//Route::get('/product-lists',[HomeController::class, 'productLists'])->name('shop.product-lists');
+Route::get('/shop/tag/{slug}', [HomeController::class, 'getProductsByTag'])->name('shop.products_by_tag');
+
+Route::get('/shop/search', [HomeController::class, 'search'])->name('home.search');
 
 Route::get('/blog', [HomeController::class, 'blog'])->name('home.blog');
+Route::get('/blog-details/{post}', [HomeController::class, 'blog_details'])->name('home.blog_details');
+Route::get('/blog/search', [HomeController::class, 'blog_search'])->name('home.blog_search');
 
 Route::get('/faq', [HomeController::class, 'faq'])->name('home.faq');
 
@@ -96,5 +96,6 @@ Route::group(['prefix'=>'admin'], function(){
 	    Route::resource('settings',      'App\Http\Controllers\Admin\SettingController');
 
 	}); 
+
 
 });

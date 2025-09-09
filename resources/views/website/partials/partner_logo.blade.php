@@ -1,31 +1,17 @@
 <div class="partner-logo">
     <div class="container">
         <div class="logo-carousel owl-carousel">
+            @if($partner_logos->isNotEmpty())
+                @foreach($partner_logos as $partner_logo)
             <div class="logo-item">
                 <div class="tablecell-inner">
-                    <img src="{{ asset('website_assets/img/logo-carousel/logo-1.png') }}" alt="">
+                    <img src="{{ asset('uploads/settings/logo-carousel/'. $partner_logo->image) }}" alt="">
                 </div>
             </div>
-            <div class="logo-item">
-                <div class="tablecell-inner">
-                    <img src="{{ asset('website_assets/img/logo-carousel/logo-2.png') }}" alt="">
-                </div>
-            </div>
-            <div class="logo-item">
-                <div class="tablecell-inner">
-                    <img src="{{ asset('website_assets/img/logo-carousel/logo-3.png') }}" alt="">
-                </div>
-            </div>
-            <div class="logo-item">
-                <div class="tablecell-inner">
-                    <img src="{{ asset('website_assets/img/logo-carousel/logo-4.png') }}" alt="">
-                </div>
-            </div>
-            <div class="logo-item">
-                <div class="tablecell-inner">
-                    <img src="img/logo-carousel/logo-5.png" alt="">
-                </div>
-            </div>
+                @endforeach
+            @else
+                <p>No result found.</p>
+            @endif 
         </div>
     </div>
 </div>
